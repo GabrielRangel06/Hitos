@@ -1,0 +1,1617 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="terracotta">
+  <title>De Madrid a Capiatá: Nuestra Historia en 16 Capítulos</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Terracotta style palette */
+      --background: #f9f3eb;
+      --surface-container-low: #f3e9dc;
+      --surface-container: #ede0d0;
+      --surface-container-high: #e4d4c0;
+
+      --on-surface: #261b15;
+      --on-surface-variant: #57483f;
+
+      --outline: #9e8a78;
+      --outline-variant: #dfd0be;
+
+      --primary: #b84a24;
+      --on-primary: #ffffff;
+      --primary-container: #f7ebe0;
+      --on-primary-container: #7d2e12;
+      --primary-featured-border: #c98a6b;
+      --secondary: #8f6524;
+      --secondary-btn-border: #c4b29e;
+      --tertiary: #1d6356;
+      --tertiary-container: #e1efe9;
+      --on-tertiary-container: #13473d;
+      --tertiary-border: #b5d6c9;
+      --error: #b82929;
+      --on-error: #ffffff;
+
+      /* Map palette harmonized with terracotta plaster & zellige emerald */
+      --map-ocean: #dce6e1;
+      --map-land: #ede0d0;
+      --map-land-stroke: #b9a690;
+      --map-colombia-fill: #f7ebe0;
+      --map-paraguay-fill: #e1efe9;
+      --map-bubble-fati: #f3e9dc;
+      --map-bubble-gabriel: #f7ebe0;
+
+      --data-1: #b84a24;
+      --data-2: #1d6356;
+      --data-3: #b5893e;
+      --data-4: #8c3838;
+      --data-context: #a39384;
+
+      /* Fonts */
+      --font-headline: 'Cormorant Garamond', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Plus Jakarta Sans', sans-serif;
+
+      /* Shape */
+      --rounded: 0.375rem;
+      --rounded-lg: 0.75rem;
+      --rounded-arch: 28px 28px 6px 6px;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --soft-shadow: 0 4px 18px rgb(38 27 21 / 0.04);
+      --soft-shadow-raised: 0 8px 28px rgb(38 27 21 / 0.07);
+      --warm-hairline: 1px solid var(--outline-variant);
+      --brass-gradient: linear-gradient(90deg, #d8c3b0, #b5893e, #d8c3b0);
+
+      /* Shared foundation tokens */
+      --positive: #1d6356;
+      --warning: #8f6524;
+      --focus: #b84a24;
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.5rem, 1.5rem + 3.8vw, 4.25rem);
+      --headline-size: clamp(1.75rem, 1.25rem + 2vw, 2.5rem);
+      --subhead-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem);
+      --body-size: clamp(1rem, 0.96rem + 0.22vw, 1.125rem);
+      --label-size: clamp(0.72rem, 0.7rem + 0.12vw, 0.78rem);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header { position: static !important; }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Hero Title Block */
+    .hero-block {
+      padding-top: var(--space-lg);
+      padding-bottom: var(--space-md);
+    }
+
+    .kicker-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .kicker-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--primary);
+    }
+
+    .badge-emerald {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      border: 1px solid var(--tertiary-border);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .hero-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--display-size);
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-md);
+      max-width: 18ch;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      color: var(--primary);
+    }
+
+    .hero-lede {
+      font-size: var(--body-size);
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      margin: 0;
+    }
+
+    /* Brass diamond ornamental divider */
+    .ornament-rule {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-block: var(--space-lg);
+      color: var(--secondary);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .ornament-rule::before,
+    .ornament-rule::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--brass-gradient);
+    }
+
+    /* Riad arch key figures */
+    .arch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .arch-card {
+      background: var(--surface-container-low);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-arch);
+      padding: var(--space-lg) var(--space-md) var(--space-md);
+      text-align: center;
+      box-shadow: var(--soft-shadow);
+      transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+
+    .arch-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--soft-shadow-raised);
+    }
+
+    .arch-card.is-featured {
+      background: var(--primary-container);
+      border-color: var(--primary-featured-border);
+    }
+
+    .arch-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+
+    .arch-value {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 2.25rem;
+      line-height: 1.05;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+      margin-bottom: var(--space-xs);
+    }
+
+    .arch-caption {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--tertiary);
+    }
+
+    /* Interactive Map Section */
+    .section-band {
+      background: var(--surface-container-low);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--soft-shadow);
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      line-height: 1.12;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .section-title em {
+      font-style: italic;
+      color: var(--primary);
+    }
+
+    .section-subtitle {
+      font-size: 0.95rem;
+      color: var(--on-surface-variant);
+      margin: var(--space-xs) 0 0;
+      max-width: 62ch;
+    }
+
+    .map-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+
+    .map-stage {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .map-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-full);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--secondary-btn-border);
+      background: var(--background);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-pill:hover {
+      background: var(--surface-container);
+    }
+
+    .btn-pill.is-active,
+    .btn-pill.btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .btn-pill.is-active:hover,
+    .btn-pill.btn-primary:hover {
+      background: var(--on-primary-container);
+      border-color: var(--on-primary-container);
+    }
+
+    #distance-map {
+      width: 100%;
+      height: 430px;
+      min-height: 430px;
+      border-radius: var(--rounded-lg);
+      border: var(--warm-hairline);
+      background-color: var(--map-ocean);
+      z-index: 1;
+    }
+
+    .leaflet-container {
+      background: var(--map-ocean);
+      font-family: var(--font-body);
+    }
+
+    .map-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      justify-content: space-between;
+    }
+
+    .route-card {
+      background: var(--background);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+
+    .route-card.is-colombia {
+      border-left: 4px solid var(--primary);
+    }
+
+    .route-card.is-paraguay {
+      border-left: 4px solid var(--tertiary);
+    }
+
+    .route-city {
+      font-family: var(--font-headline);
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-xs);
+    }
+
+    .route-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--secondary);
+      margin-bottom: var(--space-xs);
+    }
+
+    .route-desc {
+      font-size: 0.92rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .route-status-note {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.875rem;
+      color: var(--on-surface);
+      border: var(--warm-hairline);
+    }
+
+    /* Timeline Controls & Filter Bar */
+    .timeline-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      padding: var(--space-md) 0;
+      border-top: var(--warm-hairline);
+      border-bottom: var(--warm-hairline);
+    }
+
+    .toolbar-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .progress-readout {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--tertiary);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .filter-pill {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .filter-pill:hover {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+
+    .filter-pill.is-active {
+      background: var(--tertiary);
+      color: var(--on-primary);
+      border-color: var(--tertiary);
+    }
+
+    /* Timeline List */
+    .timeline-spine {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      padding-left: var(--space-xl);
+    }
+
+    .timeline-spine::before {
+      content: "";
+      position: absolute;
+      left: 1.05rem;
+      top: 1.5rem;
+      bottom: 1.5rem;
+      width: 2px;
+      background: var(--outline-variant);
+    }
+
+    .chapter-card {
+      position: relative;
+      background: var(--surface-container-low);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--soft-shadow);
+      transition: box-shadow var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+    }
+
+    .chapter-card:hover {
+      box-shadow: var(--soft-shadow-raised);
+    }
+
+    .chapter-card.is-hidden {
+      display: none;
+    }
+
+    .chapter-card.is-finale {
+      background: var(--primary-container);
+      border-color: var(--primary-featured-border);
+    }
+
+    .chapter-node {
+      position: absolute;
+      left: calc(-1 * var(--space-xl) + 0.1rem);
+      top: var(--space-lg);
+      width: 2rem;
+      height: 2rem;
+      border-radius: var(--rounded-full);
+      background: var(--background);
+      border: 2px solid var(--primary);
+      color: var(--primary);
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chapter-card.is-open .chapter-node {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .chapter-card.is-finale .chapter-node {
+      background: var(--tertiary);
+      border-color: var(--tertiary);
+      color: var(--on-primary);
+    }
+
+    .chapter-trigger {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      padding: var(--space-lg);
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: center;
+      color: inherit;
+      font-family: inherit;
+    }
+
+    .chapter-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-xs);
+    }
+
+    .chapter-arc-tag {
+      display: inline-block;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      border: 1px solid var(--tertiary-border);
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .chapter-num-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--secondary);
+    }
+
+    .chapter-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: clamp(1.35rem, 1.15rem + 0.8vw, 1.8rem);
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-xs);
+    }
+
+    .chapter-teaser {
+      font-size: 0.95rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+      max-width: 65ch;
+    }
+
+    .chapter-chevron {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      flex-shrink: 0;
+      transition: transform var(--dur-short) var(--ease-in-out), background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .chapter-card.is-open .chapter-chevron {
+      transform: rotate(180deg);
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .chapter-body {
+      display: none;
+      padding: 0 var(--space-lg) var(--space-lg);
+      border-top: var(--warm-hairline);
+    }
+
+    .chapter-card.is-open .chapter-body {
+      display: block;
+      animation: fadeSlide var(--dur-short) var(--ease-out);
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .chapter-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+      padding-top: var(--space-lg);
+    }
+
+    .story-block-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: var(--space-xs);
+    }
+
+    .gabriel-commentary {
+      background: var(--background);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    .gabriel-commentary p {
+      margin: 0 0 var(--space-sm);
+      max-width: 65ch;
+      color: var(--on-surface);
+    }
+
+    .gabriel-commentary p:last-child {
+      margin-bottom: 0;
+    }
+
+    .mythic-quote {
+      background: var(--surface-container);
+      border-left: 4px solid var(--primary);
+      border-radius: 0 var(--rounded-lg) var(--rounded-lg) 0;
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    .mythic-quote blockquote {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-style: italic;
+      font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.55rem);
+      line-height: 1.3;
+      color: var(--on-surface);
+    }
+
+    .chat-excerpts {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      background: var(--background);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+
+    .chat-msg {
+      max-width: 86%;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-lg);
+      font-size: 0.94rem;
+      line-height: 1.5;
+      border: var(--warm-hairline);
+    }
+
+    .chat-msg.is-fati {
+      align-self: flex-start;
+      background: var(--map-bubble-fati);
+      border-bottom-left-radius: var(--space-xs);
+    }
+
+    .chat-msg.is-gabriel {
+      align-self: flex-end;
+      background: var(--map-bubble-gabriel);
+      border-color: var(--primary-featured-border);
+      border-bottom-right-radius: var(--space-xs);
+    }
+
+    .chat-sender {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .chat-msg.is-fati .chat-sender { color: var(--tertiary); }
+    .chat-msg.is-gabriel .chat-sender { color: var(--primary); }
+
+    .chat-time {
+      font-weight: 500;
+      color: var(--on-surface-variant);
+    }
+
+    /* Chapter 16 Letter Styling */
+    .finale-intro {
+      background: var(--background);
+      border: var(--warm-hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      font-size: var(--body-size);
+      color: var(--on-surface);
+      margin-top: var(--space-lg);
+    }
+
+    .finale-letter {
+      background: var(--background);
+      border: 1px solid var(--primary-featured-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      box-shadow: var(--soft-shadow-raised);
+    }
+
+    .finale-letter p {
+      margin: 0 0 var(--space-md);
+      font-size: clamp(1.04rem, 1rem + 0.25vw, 1.15rem);
+      line-height: 1.7;
+      max-width: 65ch;
+      color: var(--on-surface);
+    }
+
+    .finale-letter p:last-of-type {
+      margin-bottom: var(--space-lg);
+    }
+
+    .finale-signature {
+      font-family: var(--font-headline);
+      font-style: italic;
+      font-weight: 600;
+      font-size: clamp(1.35rem, 1.15rem + 0.6vw, 1.65rem);
+      color: var(--primary);
+      padding-top: var(--space-md);
+      border-top: var(--warm-hairline);
+      margin: 0;
+    }
+
+    /* Footer */
+    .page-footer {
+      text-align: center;
+      padding-top: var(--space-lg);
+      border-top: var(--warm-hairline);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    @media (max-width: 820px) {
+      .map-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      #distance-map {
+        height: 360px;
+        min-height: 360px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md) var(--space-sm) var(--space-2xl);
+      }
+      .timeline-spine {
+        padding-left: 0;
+      }
+      .timeline-spine::before,
+      .chapter-node {
+        display: none;
+      }
+      .chapter-trigger {
+        padding: var(--space-md);
+      }
+      .chapter-body {
+        padding: 0 var(--space-md) var(--space-md);
+      }
+      .finale-letter {
+        padding: var(--space-lg) var(--space-md);
+      }
+      .chat-msg {
+        max-width: 96%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- Hero Block -->
+    <header class="hero-block">
+      <div class="kicker-row">
+        <span class="kicker-label">Crónica en primera persona · Madrid, Cundinamarca y Capiatá, Paraguay</span>
+        <span class="badge-emerald">Para Fati 💖 · 16 Capítulos</span>
+      </div>
+      <h1 class="hero-title">De Madrid a Capiatá: nuestra <em>historia</em> en 16 capítulos</h1>
+      <p class="hero-lede">
+        Decidí juntar en esta línea del tiempo todo lo que hemos vivido entre mensajes, madrugadas, buses imposibles, guerras del clan y carcajadas que nos salvan el día. Cada tarjeta guarda un pedazo real de nuestra conversación, mi comentario sincero y las frases que ya quedaron para la historia.
+      </p>
+      <div class="ornament-rule">◆ El mapa y la ruta ◆</div>
+    </header>
+
+    <!-- Key Figures Row -->
+    <section aria-label="Resumen de nuestra crónica" class="arch-grid">
+      <article class="arch-card">
+        <div class="arch-label">Distancia en línea recta</div>
+        <div class="arch-value">3.816 km</div>
+        <div class="arch-caption">De Cundinamarca a Central</div>
+      </article>
+      <article class="arch-card">
+        <div class="arch-label">Capítulos de historia</div>
+        <div class="arch-value">16</div>
+        <div class="arch-caption">Con frases y chat real</div>
+      </article>
+      <article class="arch-card">
+        <div class="arch-label">Diferencia horaria</div>
+        <div class="arch-value">1 a 2 h</div>
+        <div class="arch-caption">Dos relojes, mismo ritmo</div>
+      </article>
+      <article class="arch-card is-featured">
+        <div class="arch-label">Equipo invencible</div>
+        <div class="arch-value">1 clan</div>
+        <div class="arch-caption">Con el favor de Dios y Fati</div>
+      </article>
+    </section>
+
+    <!-- Interactive Geographic Map Section -->
+    <section class="section-band" aria-labelledby="map-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="map-heading" class="section-title">El puente entre <em>Madrid</em> y Capiatá</h2>
+          <p class="section-subtitle">
+            Explora el recorrido geográfico que une a Madrid, Cundinamarca (Colombia) con Capiatá (Paraguay). Haz clic en los botones o directamente en los marcadores del mapa.
+          </p>
+        </div>
+      </div>
+
+      <div class="map-layout">
+        <div class="map-stage">
+          <div class="map-controls" role="group" aria-label="Controles del mapa">
+            <button type="button" class="btn-pill is-active" id="btn-map-route" onclick="focusMapView('route')">
+              <i data-lucide="compass" aria-hidden="true"></i>
+              <span>Ver ruta completa</span>
+            </button>
+            <button type="button" class="btn-pill" id="btn-map-madrid" onclick="focusMapView('madrid')">
+              <i data-lucide="map-pin" aria-hidden="true"></i>
+              <span>Madrid, Cundinamarca</span>
+            </button>
+            <button type="button" class="btn-pill" id="btn-map-capiata" onclick="focusMapView('capiata')">
+              <i data-lucide="heart" aria-hidden="true"></i>
+              <span>Capiatá, Paraguay</span>
+            </button>
+          </div>
+          <div id="distance-map" role="region" aria-label="Mapa vectorial interactivo entre Colombia y Paraguay"></div>
+        </div>
+
+        <aside class="map-sidebar" aria-label="Detalles de los dos puntos">
+          <div class="route-card is-colombia">
+            <div class="route-meta">Punto de salida · 4.73° N, 74.26° O</div>
+            <h3 class="route-city">Madrid, Cundinamarca</h3>
+            <p class="route-desc">
+              Donde arranco mis madrugadas a las cinco de la mañana, preparo el desayuno todoterreno y salgo corriendo tras el bus antes de entrar al turno.
+            </p>
+          </div>
+
+          <div class="route-card is-paraguay">
+            <div class="route-meta">Tu rincón · 25.36° S, 57.45° O</div>
+            <h3 class="route-city">Capiatá, Paraguay</h3>
+            <p class="route-desc">
+              Donde lideras el clan con paciencia, trabajas entre pedidos y fábrica, peleas con el café mañanero y siempre me sacas una sonrisa al otro lado de la pantalla.
+            </p>
+          </div>
+
+          <div class="route-status-note" id="map-status-note">
+            Vista panorámica de Sudamérica: 3.816 kilómetros que se quedan cortos frente a todo lo que conversamos cada día.
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Timeline Controls -->
+    <section aria-labelledby="timeline-heading">
+      <div class="section-header">
+        <div>
+          <h2 id="timeline-heading" class="section-title">Los 16 <em>capítulos</em> de nuestra historia</h2>
+          <p class="section-subtitle">
+            Toca cualquier capítulo para abrir mi comentario, su frase mítica y los fragmentos reales de nuestro chat.
+          </p>
+        </div>
+      </div>
+
+      <div class="timeline-toolbar">
+        <div class="toolbar-top">
+          <span class="progress-readout" id="chapters-counter">Mostrando 16 de 16 capítulos · 2 abiertos</span>
+          <div class="toolbar-actions">
+            <button type="button" class="btn-pill" onclick="toggleAllChapters(true)">
+              <i data-lucide="chevrons-down" aria-hidden="true"></i>
+              <span>Abrir todos</span>
+            </button>
+            <button type="button" class="btn-pill" onclick="toggleAllChapters(false)">
+              <i data-lucide="chevrons-up" aria-hidden="true"></i>
+              <span>Contraer todos</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="filter-row" role="group" aria-label="Filtrar capítulos por tema">
+          <button type="button" class="filter-pill is-active" data-filter="all" onclick="filterChapters('all', this)">Todos (16)</button>
+          <button type="button" class="filter-pill" data-filter="rutina" onclick="filterChapters('rutina', this)">Caos diario y trabajo (6)</button>
+          <button type="button" class="filter-pill" data-filter="clan" onclick="filterChapters('clan', this)">Clan y batallas (2)</button>
+          <button type="button" class="filter-pill" data-filter="humor" onclick="filterChapters('humor', this)">Humor y ocurrencias (5)</button>
+          <button type="button" class="filter-pill" data-filter="corazon" onclick="filterChapters('corazon', this)">Complicidad y futuro (3)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 16-Chapter Interactive Timeline -->
+    <section class="timeline-spine" id="timeline-container" aria-label="Línea del tiempo de 16 capítulos">
+      <!-- Populated cleanly via JS template literals -->
+    </section>
+
+    <footer class="page-footer">
+      Construido con fragmentos reales de nuestro chat y cartografía vectorial de dominio público (Natural Earth).
+    </footer>
+  </main>
+
+  <script>
+    const CHAPTERS = [
+      {
+        num: 1,
+        arc: `rutina`,
+        arcLabel: `Caos diario y trabajo`,
+        defaultOpen: true,
+        title: `Las odiseas del colectivo y la Saga Tráficos Mortales en Madrid (Cundinamarca) y Capiatá`,
+        teaser: `Buses imposibles, dos carriles colapsados, señales de tránsito robadas y el arte de sobrevivir al trancón.`,
+        commentary: [
+          `Desde el principio descubrí que vivir en Madrid, Cundinamarca, y vivir en Capiatá se parece muchísimo más de lo que cualquiera imaginaría. Yo salgo casi corriendo para alcanzar el bus de regreso antes de que den las nueve o diez de la noche, peleando por un asiento mientras el conductor grita que demos un pasito para atrás cuando literalmente ya no cabe ni un alfiler.`,
+          `Y cuando me contabas lo caóticas que son allá las rutas de dos carriles, los canasteros y el tráfico interminable, sentía que estábamos viviendo la misma película en dos países distintos. Contigo aprendí que hasta un trancón eterno se vuelve más llevadero si tengo tus mensajes esperando al final del recorrido.`
+        ],
+        mythicQuote: `"La cosa es que acá van llenos y el conductor se pone: un pasito para atrás por favor xd. Y uno como: ¿para dónde voy, al techo?"`,
+        chats: [
+          { sender: `Gabriel`, side: `gabriel`, time: `9:00 PM`, text: `Sobrevivir al transporte público, sí; ver gente intentando meter una señal de tránsito que se agarraron de yo no sé de dónde también xd.` },
+          { sender: `Fati 💖`, side: `fati`, time: `4:57 AM`, text: `Si de por sí uno es difícil imaginarse tres es una locura sumándole el tráfico.` },
+          { sender: `Fati 💖`, side: `fati`, time: `11:28 AM`, text: `Acá las rutas son una mrda. Solo hay dos carriles y uy, la cantidad de vehículos que hay.` },
+          { sender: `Gabriel`, side: `gabriel`, time: `7:47 AM`, text: `La cosa es que acá van llenos y el conductor se pone: un pasito para atrás por favor xd. Y uno como: ¿para dónde voy, al techo?` }
+        ]
+      },
+      {
+        num: 2,
+        arc: `rutina`,
+        arcLabel: `Caos diario y trabajo`,
+        defaultOpen: false,
+        title: `El caos del Call Center, las computadoras lentas y la presión del trabajo`,
+        teaser: `470 gestiones sin tipificar, máquinas prehistóricas que se congelan y turnos donde tú eras mi mejor respiro.`,
+        commentary: [
+          `Solo tú sabes la paciencia de acero que tuve que sacar en esa etapa del Call Center. Llegaba con dolor de cabeza, frente a una computadora que se trababa apenas abría la sesión, acumulando 470 llamadas sin tipificar y viendo cómo querían cobrarnos hasta el aire mientras el noventa por ciento de los nuevos no aguantaba ni una semana.`,
+          `Lo que más valoro de esos días pesados no era llegar a las veinte ventas, sino leer cómo me celebrabas cada logro como si fuera un campeonato mundial y me recordabas que cuidara mi cabecita. Con tu apoyo sentía que podía aguantar cualquier jornada.`
+        ],
+        mythicQuote: `"Tengo 470 sin tipificar xd por el magnífico computador que tenía antes que se trababa y no había abierto nada aún."`,
+        chats: [
+          { sender: `Gabriel`, side: `gabriel`, time: `7:09 AM`, text: `Además ayer querían hacer que por cada llamada no tipificada nosotros poner 50 pesos. Y yo tengo 470 sin tipificar xd por el magnífico computador que tenía antes que se trababa.` },
+          { sender: `Fati 💖`, side: `fati`, time: `1:21 PM`, text: `Uy esos vejestorios.` },
+          { sender: `Gabriel`, side: `gabriel`, time: `5:37 PM`, text: `Es como bipolaridad laboral xd. Por eso siempre hay entrevistas para nuevos, porque el 90% no dura.` },
+          { sender: `Fati 💖`, side: `fati`, time: `6:35 PM`, text: `Aah pues felicidades por sus 20 ventas señor Gabriel 😌🥳🙌🏻` }
+        ]
+      },
+      {
+        num: 3,
+        arc: `rutina`,
+        arcLabel: `Caos diario y trabajo`,
+        defaultOpen: false,
+        title: `Las disparatadas categorías de llamadas ('para retrasados xd', llamadas mudas, 'cliente business', 'no le interesa')`,
+        teaser: `La famosa plantilla de tipificación que te mató de curiosidad y las ventas leídas a velocidad de rap.`,
+        commentary: [
+          `Cuando te expliqué cómo funcionaba la dichosa plantilla para cerrar cada llamada, no pude evitar soltar la lista completa tal cual la vivía en mi cabeza: "no le interesa", "llamada muda", "cliente business", "sin cobertura", "buzón de voz" y el mítico botón de "no volver a llamar", que yo bauticé sin filtro en nuestro chat.`,
+          `Te dio tanta curiosidad saber cómo habría quedado tipificada tu propia llamada que me hiciste reír en plena jornada. Entre contratos leídos en menos de seis minutos y guiones a toda velocidad, tú siempre encontraste el lado gracioso de mi trabajo.`
+        ],
+        mythicQuote: `"Tenemos: no le interesa, llamada muda, cliente business, no volver a llamar (para retrasados literalmente xd), sin cobertura red y buzón de voz."`,
+        chats: [
+          { sender: `Gabriel`, side: `gabriel`, time: `8:40 AM`, text: `Tenemos: No le interesa, llamada muda, cliente business (línea empresarial), no volver a llamar (para retrasados literalmente xd), sin cobertura red y buzón de voz.` },
+          { sender: `Fati 💖`, side: `fati`, time: `8:40 AM`, text: `Uy cómo estaré yo en la plantilla. Me dio curiosidad.` },
+          { sender: `Gabriel`, side: `gabriel`, time: `6:54 AM`, text: `Ayer sí me pude acomodar para vender, literal la chica andaba toda apurada y pareciera que estaba leyendo el contrato rapeando xd.` },
+          { sender: `Fati 💖`, side: `fati`, time: `4:54 PM`, text: `Buenas soy Gabriel y ya con eso basta.` }
+        ]
+      },
+      {
+        num: 4,
+        arc: `clan`,
+        arcLabel: `Clan y batallas`,
+        defaultOpen: false,
+        title: `Nuestra Era en Clash of Clans (carreando guerras, ataques rezando 'a la de Dios', plenos con dragones)`,
+        teaser: `De rompernos la cabeza contra ayuntamientos máximos a sacar guerras imposibles con el favor de Dios y Fati.`,
+        commentary: [
+          `Si alguien me hubiera dicho que un juego de aldeas iba a convertirse en nuestro campo de pruebas para trabajar en equipo, no lo habría creído tanto como lo viví contigo. Ahí estabas tú desde Capiatá armando estrategias, subiendo muros, donando tropas a medio clan y sufriendo cuando un ataque se quedaba al 98% por un miserable 2% del pleno.`,
+          `Mientras otros se tomaban el juego con egos gigantes, nosotros descubrimos que Clash of Clans era mil veces mejor jugándolo juntos en el mismo clan, atacando hasta con un ojo medio abierto, mandando a la reina con cinco sanadoras y rezando para que el ejército no se desviara.`
+        ],
+        mythicQuote: `"Por ahora hoy me voy a dedicar a los de th15. Con el favor de Dios y Fati."`,
+        chats: [
+          { sender: `Fati 💖`, side: `fati`, time: `8:07 PM`, text: `Me estoy rompiendo la cabeza para atacar y sacar pleno a un th18 Max.` },
+          { sender: `Gabriel`, side: `gabriel`, time: `2:10 PM`, text: `Clash of Clans es divertido igual si lo juegas solo, pero mejor si es con alguien llamada Fati.` },
+          { sender: `Fati 💖`, side: `fati`, time: `7:25 PM`, text: `Pues gracias a Dios, sí, porque la verdad sí estuvo súper duro, o sea yo estaba rogando a Dios: por favor Dios, soy yo de nuevo.` },
+          { sender: `Gabriel`, side: `gabriel`, time: `12:42 PM`, text: `Por ahora hoy me voy a dedicar a los de th15. Con el favor de Dios y Fati.` }
+        ]
+      },
+      {
+        num: 5,
+        arc: `humor`,
+        arcLabel: `Humor y ocurrencias`,
+        defaultOpen: false,
+        title: `El gran debate gastronómico (carne rellena vs champiñones y berenjenas)`,
+        teaser: `Competencias imaginarias de triple carne, empanadas de frutilla y el día que confirmamos que comer rico es nuestro idioma.`,
+        commentary: [
+          `En nuestra historia hubo guerras serias, pero ninguna tan apasionada como nuestros debates sobre comida. Entre defender la buena carne rellena frente a los champiñones y las berenjenas, descubrir que en Paraguay existe la empanada de frutilla y confesarte mi devoción por la papa rellena y los sándwiches de lomito, casi armamos un menú internacional propio.`,
+          `Me encanta que nunca finjas ser "princesita refinada" a la hora de comer y que compartamos esa alegría genuina por un buen plato. Ya tengo clarísimo que cuando estemos frente a frente nos espera una competencia oficial para ver quién come más.`
+        ],
+        mythicQuote: `"Yo trago de todo y con mucha honra, no me da miedo decir que la comida es mi verdadero amor."`,
+        chats: [
+          { sender: `Fati 💖`, side: `fati`, time: `4:52 PM`, text: `A mí desde chica me enseñaron a comer como macho pecho peludo jajaja. Nada de princesita refinada. Favorita: me gusta la pasta 🍝.` },
+          { sender: `Fati 💖`, side: `fati`, time: `6:12 PM`, text: `Acá hay empanada de frutilla.` },
+          { sender: `Gabriel`, side: `gabriel`, time: `6:12 PM`, text: `Wat y cómo es eso.` },
+          { sender: `Gabriel`, side: `gabriel`, time: `6:40 PM`, text: `2 triple carne yo entonces.` },
+          { sender: `Fati 💖`, side: `fati`, time: `6:40 PM`, text: `Se ponían a discutir quién come más.` }
+        ]
+      },
+      {
+        num: 6,
+        arc: `humor`,
+        arcLabel: `Humor y ocurrencias`,
+        defaultOpen: false,
+        title: `Supersticiones locas (el paraguas abierto en el baño y el terror a la mala suerte)`,
+        teaser: `Cualquier excusa para gritar "anulo toda maldición", evitar la mufa en guerra y pelear contra paraguas rebeldes.`,
+        commentary: [
+          `Entre los dos desarrollamos un radar inmediato contra la mala suerte. Bastaba con mencionar el famoso susto del paraguas abierto en el baño, un lunes pesado o la posibilidad de perder una guerra por poco, para que saliéramos corriendo a escribir "sin mufa" y "anulo toda maldición" antes de que el universo se diera por enterado.`,
+          `Me da demasiada ternura cómo convertimos hasta las supersticiones más absurdas en un código nuestro para cuidarnos la buena energía. Si algo sale torcido, nos reímos juntos y seguimos adelante.`
+        ],
+        mythicQuote: `"Anulo toda maldición en la vida amén."`,
+        chats: [
+          { sender: `Fati 💖`, side: `fati`, time: `6:31 PM`, text: `Uy anulo cualquier maldición que no me salga un doppelganger mío 💀😂` },
+          { sender: `Gabriel`, side: `gabriel`, time: `7:35 PM`, text: `Anulo toda maldición en la vida amén.` },
+          { sender: `Gabriel`, side: `gabriel`, time: `5:31 PM`, text: `Quizás fue esta semana xd, no hay que mufarla para ya a partir del lunes de que no me salga nada, con el poder de diosito 🙏.` }
+        ]
+      },
+      {
+        num: 7,
+        arc: `humor`,
+        arcLabel: `Humor y ocurrencias`,
+        defaultOpen: false,
+        title: `El legendario chiste del 'señor zanahoria 🥕' y el humor cotidiano`,
+        teaser: `Personajes inventados, el señor almohada, el señor webón y esa capacidad tuya de hacerme reír de la nada.`,
+        commentary: [
+          `Nuestro chat terminó lleno de personajes secundarios que nacieron de la pura improvisación. Desde el legendario chiste del 'señor zanahoria 🥕' hasta el "señor almohada", "esperancito" o bautizar a todo el mundo con títulos honoríficos en medio de una tarde normal.`,
+          `Ese humor cotidiano contigo es oro puro. No importa qué tan gris amanezca Madrid o qué tan estresante esté la oficina en Capiatá, siempre aparece una ocurrencia nueva para cambiarnos la cara en segundos.`
+        ],
+        mythicQuote: `"Nooo, para nada, solo traigo al señor almohada y te dejo ahí acostadita pa descansar no más."`,
+        chats: [
+          { sender: `Gabriel`, side: `gabriel`, time: `6:32 PM`, text: `Nooo, para nada solo traigo al señor almohada y te dejo ahí acostadita pa descansar no más.` },
+          { sender: `Fati 💖`, side: `fati`, time: `6:32 PM`, text: `Ajajaja así sí, voy por la mantita.` },
+          { sender: `Gabriel`, side: `gabriel`, time: `10:59 PM`, text: `El señor león ❌️ El señor webón ✅️` },
+          { sender: `Fati 💖`, side: `fati`, time: `5:51 PM`, text: `Gabri llegando a Paraguay tipo: buenas, soy el señor Gabriel Rangel, ¿está Fati? Sí, acá está esperándolo para darle un abrazote.` }
+        ]
+      },
+      {
+        num: 8,
+        arc: `humor`,
+        arcLabel: `Humor y ocurrencias`,
+        defaultOpen: false,
+        title: `La teoría disparatada de 'Francesco Virrgolini' y los momentos de risa absurda`,
+        teaser: `Teorías cambiadas a último segundo, carcajadas en mayúsculas y la certeza de que las ideas tontas unen más.`,
+        commentary: [
+          `Si hay algo que define nuestras conversaciones son esos desvíos mentales donde empezamos hablando en serio y terminamos armando una tesis completa sobre 'Francesco Virrgolini' o cualquier ocurrencia sin pies ni cabeza. Yo cambiando la retórica de la teoría a último minuto y tú confirmándome que no estás loca porque mi teoría encaja.`,
+          `Reírme contigo hasta que se nos salen las lágrimas por mensajes es de mis partes favoritas de cada semana. A veces las ideas más absurdas son las que guardan los recuerdos más bonitos.`
+        ],
+        mythicQuote: `"A veces las ideas más tontas terminan siendo las más brillantes. Quién sabe."`,
+        chats: [
+          { sender: `Gabriel`, side: `gabriel`, time: `9:32 PM`, text: `Cambié la retórica de la teoría xd al último momento.` },
+          { sender: `Fati 💖`, side: `fati`, time: `10:00 AM`, text: `Verdad que no estoy loca jaj.` },
+          { sender: `Gabriel`, side: `gabriel`, time: `10:00 AM`, text: `Tu teoría encaja.` },
+          { sender: `Fati 💖`, side: `fati`, time: `10:56 AM`, text: `JAJAJAJJAA. LO MÁS RANDOM QUE PUDE ESCUCHAR. ME MEO.` }
+        ]
+      },
+      {
+        num: 9,
+        arc: `clan`,
+        arcLabel: `Clan y batallas`,
+        defaultOpen: false,
+        title: `El bloqueo a los 'Robertos' y la complicidad a prueba de todo`,
+        teaser: `Expulsiones merecidas, gente pesada fuera del servidor y la tranquilidad de saber que nosotros siempre hacemos equipo.`,
+        commentary: [
+          `Algo que admiro muchísimo de ti es que no te complicas la vida con gente que solo busca conflicto. Cuando tocó poner límites con los pesados de turno, bloquear sin drama o darle segunda oportunidad a los "Robertos" solo para confirmar cómo atacaban en guerra, siempre estuvimos en la misma sintonía.`,
+          `Más allá del chiste, esa lealtad nuestra me da paz. Que el mundo siga en su ruido mientras nosotros cuidamos este espacio bonito que construimos.`
+        ],
+        mythicQuote: `"Creí que podía confiar nuevamente en los robertos hasta que lo vi atacar xd."`,
+        chats: [
+          { sender: `Fati 💖`, side: `fati`, time: `7:54 AM`, text: `Tuve esperanza hasta que lo vi atacar` },
+          { sender: `Gabriel`, side: `gabriel`, time: `8:38 AM`, text: `Creí que podía confiar nuevamente en los robertos hasta que lo vi atacar xd.` },
+          { sender: `Fati 💖`, side: `fati`, time: `8:38 AM`, text: `Cómo es posible este suceso.` },
+          { sender: `Gabriel`, side: `gabriel`, time: `7:23 AM`, text: `Yo voy generalmente a mi cosa, a menos que sea a Fati, que a ella sí la trato bonito siempre y para siempre.` }
+        ]
+      },
+      {
+        num: 10,
+        arc: `humor`,
+        arcLabel: `Humor y ocurrencias`,
+        defaultOpen: false,
+        title: `Temporales de granizo, lluvias torrenciales y el drama por los limoneros`,
+        teaser: `Colombiparaguay bajo el agua, vientos de 80 km/h, hielo cayendo del cielo y limones del tamaño de un mundo.`,
+        commentary: [
+          `Hasta el clima se puso de acuerdo para darnos tema de conversación. De tu lado caía granizo y las calles se inundaban con una lluvia rápida; de mi lado salía del trabajo bajo un diluvio con el paraguas doblándose por el viento, y tú me recordabas enseguida que al llegar a casa me bañara y tomara algo caliente.`,
+          `Entre el drama por los árboles de limoneros, el susto por los temporales y aquellas frutas gigantes que me enseñabas por foto, bautizamos nuestro propio país combinado: Colombiparaguay.`
+        ],
+        mythicQuote: `"Colombiparaguay."`,
+        chats: [
+          { sender: `Fati 💖`, side: `fati`, time: `7:03 PM`, text: `Granizos de nuevo jaja. Pues ahora está marcando de nuevo jajaja.` },
+          { sender: `Fati 💖`, side: `fati`, time: `7:44 AM`, text: `Acá inundándose las calles con una simple lluvia 🫢` },
+          { sender: `Fati 💖`, side: `fati`, time: `8:40 AM`, text: `Colombiparaguay.` },
+          { sender: `Gabriel`, side: `gabriel`, time: `6:17 AM`, text: `Dios, son enormes.` },
+          { sender: `Fati 💖`, side: `fati`, time: `6:17 AM`, text: `Podría decirse que más que un limón. Pero dulce.` }
+        ]
+      },
+      {
+        num: 11,
+        arc: `rutina`,
+        arcLabel: `Caos diario y trabajo`,
+        defaultOpen: false,
+        title: `El Incidente de la Bici, la Antena y el Modo Hombre Araña en Madrid, Cundinamarca`,
+        teaser: `Cinco segundos de karma en la vía pública y acrobacias reales agarrado de dos tubos para alcanzar la estación.`,
+        commentary: [
+          `Si algún día me pidieran resumir mis reflejos camino al trabajo, tendría que leerles este capítulo. Primero fue el susto con la bicicleta en contravía metiéndose por un huequito imposible al lado del bus, y días después el momento en que vi a alguien chocarse y a los cinco segundos exactos me estrellé yo mismo contra una antena.`,
+          `Por si faltaba acción, pusieron rejas cerca de la estación y me tocó activar el modo Hombre Araña bajo la lluvia, sujetándome de dos tubos para levantar mi propio peso y cruzar. Tú, por supuesto, morías de risa mientras yo sobrevivía al trayecto.`
+        ],
+        mythicQuote: `"Yo como: se chocó este man, dios mío. 5 segundos después me choco yo con una antena xd."`,
+        chats: [
+          { sender: `Gabriel`, side: `gabriel`, time: `9:59 AM`, text: `Cabe recalcar que yo sí no miré también, pues esa costumbre que no pasan bicis allá, segundo contravía y tercero quién se mete por un huequito tan chico entre el bus y la acera xd.` },
+          { sender: `Gabriel`, side: `gabriel`, time: `12:20 PM`, text: `Yo como: se chocó este man, dios mío. 5 segundos después me choco yo con una antena xd.` },
+          { sender: `Fati 💖`, side: `fati`, time: `12:20 PM`, text: `Me meo.` },
+          { sender: `Gabriel`, side: `gabriel`, time: `8:01 PM`, text: `Me mojé solo cuando salí del bus y me puse como hombre araña para llegar a la estación, agarrándome de 2 tubos para levantar mi propio peso y pum pasar xd.` }
+        ]
+      },
+      {
+        num: 12,
+        arc: `corazon`,
+        arcLabel: `Complicidad y futuro`,
+        defaultOpen: false,
+        title: `Desveladas legendarias y mensajes de voz infinitos a pesar de la distancia`,
+        teaser: `Audios de seis minutos, diferencias horarias de dos horas y la promesa de estar aquí sin importar lo tarde que sea.`,
+        commentary: [
+          `Podríamos tener mil kilómetros y una o dos horas de diferencia en el reloj, pero cada nota de voz tuya achicaba el mapa entero. Me mandabas un audio de seis minutos contándome tu día entero con lujo de detalles, y para mí era el mejor momento de la noche o de la madrugada.`,
+          `Nunca me cansé de escucharte, ni siquiera cuando el sueño me tumbaba después de obedecerte y acostarme temprano. Porque ser confidentes el uno del otro nos demostró que la distancia no tiene fuerza frente a lo que sentimos.`
+        ],
+        mythicQuote: `"Noo hermosa tranquila, que así dure 1 hora yo estoy acá para escucharte y saber de ti."`,
+        chats: [
+          { sender: `Fati 💖`, side: `fati`, time: `6:59 PM`, text: `Jaja justo luego de mandarte un audio de 6 minutos xd. Sí sí mor, eso es lo lindo, digamos contarnos todo y tipo ser el confidente uno de otro.` },
+          { sender: `Gabriel`, side: `gabriel`, time: `5:14 AM`, text: `Noo hermosa tranquila, que así dure 1 hora yo estoy acá para escucharte y saber de ti.` },
+          { sender: `Fati 💖`, side: `fati`, time: `12:37 PM`, text: `La distancia se queda pndja al ver cuánto te quiero.` },
+          { sender: `Gabriel`, side: `gabriel`, time: `12:37 PM`, text: `Créeme que si yo tuviera la posibilidad ya estaría allá en Paraguay hace rato, la distancia como tú dices no impide ese deseo.` }
+        ]
+      },
+      {
+        num: 13,
+        arc: `rutina`,
+        arcLabel: `Caos diario y trabajo`,
+        defaultOpen: false,
+        title: `Las ganas de responder 'hablo con Marcelo' en las llamadas del trabajo`,
+        teaser: `Equivocados legendarios, respuestas que dan ganas de colgar riéndose y recargas de saldo al límite.`,
+        commentary: [
+          `En medio de llamadas serias y contratos interminables, siempre quedaba la tentación interna de contestar cualquier locura cuando alguien preguntaba por "Marcelo" o respondía cosas sin sentido como que su línea seguía activa "pues con el teléfono".`,
+          `Contigo pude soltar todas esas anécdotas surrealistas del trabajo que de otro modo habrían terminado en puro estrés. Tú te reías imaginando la escena y hasta confesabas que a ti misma se te habría olvidado recargar la línea.`
+        ],
+        mythicQuote: `"Una vez uno me dijo eso y le dije '¿y cómo mantienes tu línea activa entonces?' y me dijo 'pues con el teléfono' xd."`,
+        chats: [
+          { sender: `Gabriel`, side: `gabriel`, time: `6:03 AM`, text: `¿Hablo con Marcelo?` },
+          { sender: `Fati 💖`, side: `fati`, time: `6:03 AM`, text: `Quisque no, equivocado.` },
+          { sender: `Gabriel`, side: `gabriel`, time: `6:02 AM`, text: `Una vez uno me dijo eso y le dije "y cómo mantienes tu línea activa entonces" y me dijo "pues con el teléfono" xd.` },
+          { sender: `Fati 💖`, side: `fati`, time: `6:02 AM`, text: `Yo sería esa que no recarga y luego le cortan la línea xd.` }
+        ]
+      },
+      {
+        num: 14,
+        arc: `rutina`,
+        arcLabel: `Caos diario y trabajo`,
+        defaultOpen: false,
+        title: `La rutina diaria compartida entre Madrid (Cundinamarca) y Capiatá`,
+        teaser: `El café mañanero, el desayuno todoterreno en el bus y acompañarnos mientras cada uno saca adelante su jornada.`,
+        commentary: [
+          `Lo más bonito de nuestra historia no solo está en los grandes momentos, sino en la rutina de cada día. Tú peleando con el café a las cinco de la mañana y atendiendo pedidos grandes en la oficina y la fábrica con tu papá; yo dejando la ropa lista desde la noche anterior, cargando mi termo y comiendo mi desayuno todoterreno en pleno bus rumbo al trabajo.`,
+          `Acompañarnos con un "buenos días" antes de que salga el sol hace que la distancia se sienta liviana. Sabemos exactamente a qué hora se levanta el otro y qué batalla le toca librar ese día.`
+        ],
+        mythicQuote: `"Jajaja, ¡el desayuno todoterreno! Menos mal eres súper organizado desde la noche anterior 👏"`,
+        chats: [
+          { sender: `Fati 💖`, side: `fati`, time: `4:50 AM`, text: `Wenos días bb. Peleando con el café y va perdiendo. Café 1, ella 0.` },
+          { sender: `Fati 💖`, side: `fati`, time: `4:55 AM`, text: `Jajaja, ¡el desayuno todoterreno! Es verdad que con el ritmo tan caótico que llevas a veces no queda de otra más que acostumbrarse a esos horarios y resolver en el camino.` },
+          { sender: `Gabriel`, side: `gabriel`, time: `8:46 AM`, text: `Dejo la ropa del día siguiente, preparo todo, como mi termo de agua listo, la comida ya está en la nevera pues solo es empacarla y de resto listo.` },
+          { sender: `Fati 💖`, side: `fati`, time: `2:12 PM`, text: `Bueno, yo trabajo con mi papá, normalmente siempre estoy en la oficina atendiendo clientes que vienen a hacer pedidos grandes o en la tienda cuando hay mucho trabajo.` }
+        ]
+      },
+      {
+        num: 15,
+        arc: `corazon`,
+        arcLabel: `Complicidad y futuro`,
+        defaultOpen: false,
+        title: `La complicidad cotidiana y la cuenta regresiva`,
+        teaser: `Vivir el proceso paso a paso, sin acelerar nada, cuidando la calma y viendo cómo se acerca diciembre.`,
+        commentary: [
+          `Con el paso de los meses entendimos algo enorme: no hace falta correr cuando lo que tenemos se está construyendo con calma, respeto y verdad. Me llena el alma saber que valoras mi transparencia tanto como yo admiro tu fortaleza, tu inteligencia y esa forma tan tuya de cuidar a los tuyos.`,
+          `Cada semana que pasa sentimos que la cuenta regresiva avanza rápido. Estar contigo en las buenas, en los días pesados de universidad o trabajo y en cada obstáculo es la prueba de que vamos en la dirección correcta.`
+        ],
+        mythicQuote: `"Quiero estar en todo el proceso, en lo bueno y en todos los obstáculos que puedan estar presentes, que juntos lo resolvemos."`,
+        chats: [
+          { sender: `Fati 💖`, side: `fati`, time: `1:47 PM`, text: `Me quedo con lo que dijiste de vivir el proceso juntos. Para mí también es muy valioso tenerte cerca, apoyarnos y ver cómo vamos progresando poco a poco, sin acelerar las cosas.` },
+          { sender: `Gabriel`, side: `gabriel`, time: `1:34 PM`, text: `Yo también te amo muchísimo con todo de mí, eres una alegría en todo momento y saber de ti ya es más que suficiente para hacer mis días.` },
+          { sender: `Gabriel`, side: `gabriel`, time: `8:32 PM`, text: `Queda cada vez menos para diciembre, todo pasó bastante rápido.` },
+          { sender: `Fati 💖`, side: `fati`, time: `8:13 AM`, text: `Y así está siendo mor, ya los dos estamos forjando eso.` }
+        ]
+      },
+      {
+        num: 16,
+        arc: `corazon`,
+        arcLabel: `Capítulo final`,
+        defaultOpen: true,
+        isFinale: true,
+        title: `Capítulo 16: Lo que todavía nos falta estrenar fuera de la pantalla`,
+        teaser: `El cierre de esta crónica y el mensaje que resume por qué vale la pena cruzar el continente.`,
+        finaleIntro: `Y así, si algún día llegamos a este capitulo que todavía nos falta estrenar fuera de la pantalla. Todo lo que hemos reído, peleado en guerra, madrugado y aguantado, cruzar la distancia  para cambiar los stickers y las notas de voz por tenerte enfrente por fin.`,
+        finaleMessageP1: `Fati 💖, si llegaste hasta acá abajo, quiero que sepas algo en serio fuera de tanto chiste: nunca me había sentido así con alguien. Contigo todo fluye natural, sin nada forzado, desde reírnos de que no quepo en un bus hasta apoyarnos cuando la chamba o el clan se ponen pesados.`,
+        finaleMessageP2: `Yo sigo echándole ganas a la ingeniería, a las mañanas de tráfico y a mejorar mis ataques para no dejarte mal en guerra, siempre con la mira puesta en el día en que deje el celular a un lado, llegue a Capiatá y diga: "buenas, soy el señor Gabriel Rangel, ¿está Fati para darle un abrazote?".`,
+        signature: `Con todo mi cariño y toda mi parla — Tu Gabri`
+      }
+    ];
+
+    const openState = new Set(CHAPTERS.filter(c => c.defaultOpen).map(c => c.num));
+    let activeFilter = `all`;
+    let mapInstance = null;
+    let routeBounds = null;
+    let madridMarker = null;
+    let capiataMarker = null;
+
+    const MADRID_COORDS = [4.7324, -74.2642];
+    const CAPIATA_COORDS = [-25.3552, -57.4455];
+
+    function buildTimeline() {
+      const container = document.getElementById(`timeline-container`);
+      if (!container) return;
+
+      const htmlParts = CHAPTERS.map(ch => {
+        const isOpen = openState.has(ch.num);
+        const matchesFilter = activeFilter === `all` || ch.arc === activeFilter;
+        const cardClasses = [
+          `chapter-card`,
+          isOpen ? `is-open` : ``,
+          !matchesFilter ? `is-hidden` : ``,
+          ch.isFinale ? `is-finale` : ``
+        ].filter(Boolean).join(` `);
+
+        let bodyHtml = ``;
+        if (ch.isFinale) {
+          bodyHtml = `
+            <div class="finale-intro">
+              <div class="story-block-label">Prólogo del último capítulo</div>
+              <p>${ch.finaleIntro}</p>
+            </div>
+            <div class="chapter-grid">
+              <div class="finale-letter">
+                <div class="story-block-label">De Gabriel para Fati 💖</div>
+                <p>${ch.finaleMessageP1}</p>
+                <p>${ch.finaleMessageP2}</p>
+                <p class="finale-signature">${ch.signature}</p>
+              </div>
+            </div>
+          `;
+        } else {
+          const commentaryParagraphs = ch.commentary.map(p => `<p>${p}</p>`).join(``);
+          const chatBubbles = ch.chats.map(m => `
+            <div class="chat-msg ${m.side === `fati` ? `is-fati` : `is-gabriel`}">
+              <div class="chat-sender">
+                <span>${m.sender}</span>
+                <span class="chat-time">${m.time}</span>
+              </div>
+              <div>${m.text}</div>
+            </div>
+          `).join(``);
+
+          bodyHtml = `
+            <div class="chapter-grid">
+              <div class="gabriel-commentary">
+                <div class="story-block-label">Comentario de Gabriel</div>
+                ${commentaryParagraphs}
+              </div>
+              <div class="mythic-quote">
+                <div class="story-block-label">Frase mítica del chat</div>
+                <blockquote>${ch.mythicQuote}</blockquote>
+              </div>
+              <div>
+                <div class="story-block-label">Fragmentos reales de nuestro chat</div>
+                <div class="chat-excerpts">
+                  ${chatBubbles}
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        const paddedNum = String(ch.num).padStart(2, `0`);
+        return `
+          <article class="${cardClasses}" id="chapter-${ch.num}" data-arc="${ch.arc}">
+            <div class="chapter-node" aria-hidden="true">${paddedNum}</div>
+            <button type="button" class="chapter-trigger" aria-expanded="${isOpen ? `true` : `false`}" onclick="toggleChapter(${ch.num})">
+              <div>
+                <div class="chapter-meta-row">
+                  <span class="chapter-num-label">Capítulo ${paddedNum}</span>
+                  <span class="chapter-arc-tag">${ch.arcLabel}</span>
+                </div>
+                <h3 class="chapter-title">${ch.title}</h3>
+                <p class="chapter-teaser">${ch.teaser}</p>
+              </div>
+              <span class="chapter-chevron" aria-hidden="true">
+                <i data-lucide="chevron-down"></i>
+              </span>
+            </button>
+            <div class="chapter-body">
+              ${bodyHtml}
+            </div>
+          </article>
+        `;
+      });
+
+      container.innerHTML = htmlParts.join(``);
+      updateCounter();
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function toggleChapter(num) {
+      if (openState.has(num)) {
+        openState.delete(num);
+      } else {
+        openState.add(num);
+      }
+      const card = document.getElementById(`chapter-${num}`);
+      if (!card) return;
+      const isOpen = openState.has(num);
+      card.classList.toggle(`is-open`, isOpen);
+      const trigger = card.querySelector(`.chapter-trigger`);
+      if (trigger) {
+        trigger.setAttribute(`aria-expanded`, isOpen ? `true` : `false`);
+      }
+      updateCounter();
+    }
+
+    function toggleAllChapters(expand) {
+      if (expand) {
+        CHAPTERS.forEach(c => openState.add(c.num));
+      } else {
+        openState.clear();
+      }
+      CHAPTERS.forEach(c => {
+        const card = document.getElementById(`chapter-${c.num}`);
+        if (!card) return;
+        const isOpen = openState.has(c.num);
+        card.classList.toggle(`is-open`, isOpen);
+        const trigger = card.querySelector(`.chapter-trigger`);
+        if (trigger) {
+          trigger.setAttribute(`aria-expanded`, isOpen ? `true` : `false`);
+        }
+      });
+      updateCounter();
+    }
+
+    function filterChapters(arc, btnEl) {
+      activeFilter = arc;
+      const buttons = document.querySelectorAll(`.filter-pill`);
+      buttons.forEach(b => b.classList.remove(`is-active`));
+      if (btnEl) btnEl.classList.add(`is-active`);
+
+      CHAPTERS.forEach(c => {
+        const card = document.getElementById(`chapter-${c.num}`);
+        if (!card) return;
+        const visible = arc === `all` || c.arc === arc;
+        card.classList.toggle(`is-hidden`, !visible);
+      });
+      updateCounter();
+    }
+
+    function updateCounter() {
+      const counter = document.getElementById(`chapters-counter`);
+      if (!counter) return;
+      const visibleChapters = CHAPTERS.filter(c => activeFilter === `all` || c.arc === activeFilter);
+      const openVisibleCount = visibleChapters.filter(c => openState.has(c.num)).length;
+      counter.textContent = `Mostrando ${visibleChapters.length} de 16 capítulos · ${openVisibleCount} abiertos`;
+    }
+
+    function computeCurvedArc(start, end, steps) {
+      const pts = [];
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const lat = start[0] + (end[0] - start[0]) * t;
+        const lng = start[1] + (end[1] - start[1]) * t;
+        const curveOffset = Math.sin(Math.PI * t) * 5.2;
+        pts.push([lat, lng - curveOffset]);
+      }
+      return pts;
+    }
+
+    function initMap() {
+      const mapEl = document.getElementById(`distance-map`);
+      if (!mapEl || typeof L === `undefined`) return;
+
+      mapInstance = L.map(`distance-map`, {
+        center: [-10.3, -65.8],
+        zoom: 3,
+        minZoom: 2,
+        maxZoom: 6,
+        scrollWheelZoom: false
+      });
+
+      mapInstance.attributionControl.addAttribution(`Boundaries: Natural Earth (public domain)`);
+
+      const css = getComputedStyle(document.documentElement);
+      const colPrimary = css.getPropertyValue(`--primary`).trim();
+      const colPrimaryDark = css.getPropertyValue(`--on-primary-container`).trim();
+      const colTertiary = css.getPropertyValue(`--tertiary`).trim();
+      const colTertiaryDark = css.getPropertyValue(`--on-tertiary-container`).trim();
+      const colColombiaFill = css.getPropertyValue(`--map-colombia-fill`).trim();
+      const colParaguayFill = css.getPropertyValue(`--map-paraguay-fill`).trim();
+      const colLand = css.getPropertyValue(`--map-land`).trim();
+      const colLandStroke = css.getPropertyValue(`--map-land-stroke`).trim();
+
+      const arcPoints = computeCurvedArc(MADRID_COORDS, CAPIATA_COORDS, 40);
+      const routeLine = L.polyline(arcPoints, {
+        color: colPrimary,
+        weight: 3,
+        dashArray: `7 6`,
+        opacity: 0.92
+      }).addTo(mapInstance);
+
+      routeBounds = routeLine.getBounds();
+
+      madridMarker = L.circleMarker(MADRID_COORDS, {
+        radius: 9,
+        color: colPrimaryDark,
+        fillColor: colPrimary,
+        fillOpacity: 1,
+        weight: 3
+      }).bindPopup(
+        `<strong>Madrid, Cundinamarca (Colombia)</strong><br>El punto de partida de Gabriel · Madrugadas, buses y mucha parla.`
+      ).addTo(mapInstance);
+
+      capiataMarker = L.circleMarker(CAPIATA_COORDS, {
+        radius: 9,
+        color: colTertiaryDark,
+        fillColor: colTertiary,
+        fillOpacity: 1,
+        weight: 3
+      }).bindPopup(
+        `<strong>Capiatá (Paraguay)</strong><br>El hogar de Fati 💖 · Café, oficina, fábrica y el cuartel general del clan.`
+      ).addTo(mapInstance);
+
+      mapInstance.fitBounds(routeBounds, { padding: [36, 36] });
+
+      fetch(`https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json`)
+        .then(r => r.json())
+        .then(topo => {
+          if (typeof topojson === `undefined`) return;
+          const geo = topojson.feature(topo, topo.objects.countries);
+          const countriesLayer = L.geoJSON(geo, {
+            style: function (feature) {
+              const name = feature && feature.properties ? feature.properties.name : ``;
+              if (name === `Colombia`) {
+                return { fillColor: colColombiaFill, fillOpacity: 1, color: colPrimary, weight: 1.5 };
+              }
+              if (name === `Paraguay`) {
+                return { fillColor: colParaguayFill, fillOpacity: 1, color: colTertiary, weight: 1.5 };
+              }
+              return { fillColor: colLand, fillOpacity: 1, color: colLandStroke, weight: 0.7 };
+            }
+          }).addTo(mapInstance);
+          countriesLayer.bringToBack();
+          mapInstance.invalidateSize();
+        })
+        .catch(() => {
+          mapInstance.invalidateSize();
+        });
+    }
+
+    function focusMapView(target) {
+      const btnIds = [`btn-map-route`, `btn-map-madrid`, `btn-map-capiata`];
+      btnIds.forEach(id => {
+        const b = document.getElementById(id);
+        if (b) b.classList.remove(`is-active`);
+      });
+
+      const noteEl = document.getElementById(`map-status-note`);
+      if (!mapInstance) return;
+
+      if (target === `madrid`) {
+        const btn = document.getElementById(`btn-map-madrid`);
+        if (btn) btn.classList.add(`is-active`);
+        mapInstance.flyTo(MADRID_COORDS, 5, { duration: 0.9 });
+        if (madridMarker) madridMarker.openPopup();
+        if (noteEl) {
+          noteEl.textContent = `Enfocado en Madrid, Cundinamarca (Colombia): punto de partida entre buses de la sabana, frío mañanero y estudio.`;
+        }
+      } else if (target === `capiata`) {
+        const btn = document.getElementById(`btn-map-capiata`);
+        if (btn) btn.classList.add(`is-active`);
+        mapInstance.flyTo(CAPIATA_COORDS, 5, { duration: 0.9 });
+        if (capiataMarker) capiataMarker.openPopup();
+        if (noteEl) {
+          noteEl.textContent = `Enfocado en Capiatá (Paraguay): el rincón de Fati 💖, meta final de toda esta historia.`;
+        }
+      } else {
+        const btn = document.getElementById(`btn-map-route`);
+        if (btn) btn.classList.add(`is-active`);
+        if (routeBounds) {
+          mapInstance.flyToBounds(routeBounds, { padding: [36, 36], duration: 0.9 });
+        }
+        if (noteEl) {
+          noteEl.textContent = `Vista panorámica de Sudamérica: 3.816 kilómetros que se quedan cortos frente a todo lo que conversamos cada día.`;
+        }
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, function () {
+      buildTimeline();
+      initMap();
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    });
+  </script>
+</body>
+</html>
